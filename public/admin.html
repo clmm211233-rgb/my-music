@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản trị — My Music</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="admin-body">
+  <div class="bg-gradient"></div>
+
+  <!-- Login -->
+  <div id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="login-logo">⚙</div>
+      <h1>Quản trị My Music</h1>
+      <p>Đăng nhập để upload và quản lý nhạc</p>
+      <p class="login-hint">Mật khẩu mặc định: <strong>musicadmin</strong></p>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="password">Mật khẩu</label>
+          <input type="password" id="password" required placeholder="Nhập mật khẩu admin" autocomplete="current-password">
+        </div>
+        <div class="form-error hidden" id="loginError"></div>
+        <button type="submit" class="btn btn-primary btn-full">Đăng nhập</button>
+      </form>
+      <a href="/" class="login-back">← Về trang nghe nhạc</a>
+    </div>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="adminPanel" class="admin-panel hidden">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <span>⚙</span>
+        <div>
+          <strong>My Music</strong>
+          <small>Quản trị</small>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-tab="dashboard">📊 Tổng quan</button>
+        <button class="nav-item" data-tab="upload">⬆ Upload</button>
+        <button class="nav-item" data-tab="tracks">🎵 Quản lý nhạc</button>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="/" class="nav-item">🏠 Trang công khai</a>
+        <button class="nav-item nav-logout" id="logoutBtn">🚪 Đăng xuất</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-header">
+        <h2 id="pageTitle">Tổng quan</h2>
+      </header>
+
+      <!-- Tab: Dashboard -->
+      <section class="tab-content active" id="tab-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-number" id="statTracks">0</span>
+            <span class="stat-label">Bài hát</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-number" id="statSize">0 MB</span>
+            <span class="stat-label">Dung lượng</span>
+          </div>
+        </div>
+        <div class="admin-card">
+          <h3>Bài hát gần đây</h3>
+          <div id="recentTracks" class="recent-list"></div>
+        </div>
+      </section>
+
+      <!-- Tab: Upload -->
+      <section class="tab-content" id="tab-upload">
+        <div class="admin-card">
+          <h3>Upload bài hát mới</h3>
+          <form id="uploadForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="title">Tên bài hát *</label>
+                <input type="text" id="title" name="title" required placeholder="VD: Midnight Dreams">
+              </div>
+              <div class="form-group">
+                <label for="artist">Nghệ sĩ</label>
+                <input type="text" id="artist" name="artist" placeholder="Tên của bạn">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="description">Mô tả</label>
+              <textarea id="description" name="description" rows="3" placeholder="Giới thiệu ngắn về bài hát..."></textarea>
+            </div>
+            <div class="form-group">
+              <label>File nhạc *</label>
+              <div class="file-drop" id="fileDrop">
+                <input type="file" id="audio" name="audio" accept="audio/*,.mp3,.wav,.ogg,.flac,.aac,.webm,.m4a" required hidden>
+                <div class="file-drop-inner" id="fileDropInner">
+                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M9 18V5l12-2v13"/>
+                    <circle cx="6" cy="18" r="3"/>
+                    <circle cx="18" cy="16" r="3"/>
+                  </svg>
+                  <p>Kéo thả file vào đây hoặc <span class="link">chọn file</span></p>
+                  <small>MP3, WAV, OGG, FLAC — không giới hạn dung lượng</small>
+                </div>
+              </div>
+            </div>
+            <div class="form-error hidden" id="uploadError"></div>
+            <div class="form-success hidden" id="uploadSuccess"></div>
+            <button type="submit" class="btn btn-primary" id="submitBtn">
+              <span class="btn-text">Upload bài hát</span>
+              <span class="btn-loading hidden">Đang upload...</span>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Tab: Tracks -->
+      <section class="tab-content" id="tab-tracks">
+        <div class="admin-card">
+          <div class="card-header">
+            <h3>Danh sách bài hát</h3>
+            <input type="search" id="searchInput" class="search-input" placeholder="Tìm kiếm...">
+          </div>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Tên bài</th>
+                  <th>Nghệ sĩ</th>
+                  <th>Dung lượng</th>
+                  <th>Ngày upload</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="tracksTable"></tbody>
+            </table>
+          </div>
+          <div id="emptyTracks" class="empty hidden">
+            <p>Chưa có bài hát nào</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Edit modal -->
+  <div class="modal hidden" id="editModal">
+    <div class="modal-backdrop" id="editBackdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Sửa bài hát</h3>
+        <button class="modal-close" id="editClose">&times;</button>
+      </div>
+      <form id="editForm">
+        <input type="hidden" id="editId">
+        <div class="form-group">
+          <label for="editTitle">Tên bài hát *</label>
+          <input type="text" id="editTitle" required>
+        </div>
+        <div class="form-group">
+          <label for="editArtist">Nghệ sĩ</label>
+          <input type="text" id="editArtist">
+        </div>
+        <div class="form-group">
+          <label for="editDescription">Mô tả</label>
+          <textarea id="editDescription" rows="3"></textarea>
+        </div>
+        <div class="form-error hidden" id="editError"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="editCancel">Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/admin.js"></script>
+</body>
+</html>
